@@ -233,7 +233,8 @@ const renderDebt = () => {
     const mine = isMine(debt);
     sums = getHistory(debt.events);
 
-    $('debt-name').textContent = getName(debt);
+    $('debt-name').value = getName(debt);
+    $('debt-name').readOnly = !mine;
     $('debt-sum').textContent = getSumText(sums.at(-1), debt.currency);
     $('debt-info').replaceChildren(
         create('span', 'help small', getRateText(getRate(debt))),
@@ -244,7 +245,6 @@ const renderDebt = () => {
 
     show('actions', mine && sums.at(-1));
     show('invite', mine);
-    show('rename', mine);
     show('remove', mine || !sums.at(-1)); // должник убирает у себя только погашенный долг
 
     renderEvents();
@@ -308,9 +308,10 @@ const getEventRow = event => {
     return row;
 };
 
-$('rename').onclick = () => {
-    const name = prompt(S.name, debt.name)?.trim();
-    if (name) change('rename', {id: debt.id, name});
+$('debt-name').onchange = async () => {
+    const name = $('debt-name').value.trim();
+    if (name) await change('rename', {id: debt.id, name});
+    renderPage(); // вернет прежнее имя, если новое пустое или не сохранилось
 };
 
 $('remove').onclick = () => {
