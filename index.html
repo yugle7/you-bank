@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"/>
+    <meta name="theme-color" content="#f7f6f4" media="(prefers-color-scheme: light)"/>
+    <meta name="theme-color" content="#2a2a2a" media="(prefers-color-scheme: dark)"/>
+    <meta name="description" content="Кто кому сколько должен: долги, проценты и история"/>
+    <title data-i18n="title">Ты Банк</title>
+    <link rel="stylesheet" href="style.css"/>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+    <link rel="apple-touch-icon" href="icons/icon-192-maskable.png"/>
+    <link rel="manifest" href="manifest.webmanifest"/>
+</head>
+<body>
+
+<main id="login-page" class="hidden">
+    <h1 data-i18n="title"></h1>
+    <p id="about" class="help"></p>
+    <a id="login" class="tap selected" data-i18n="login"></a>
+</main>
+
+<main id="list-page" class="hidden">
+    <section>
+        <h2 data-i18n="lent"></h2>
+        <div id="lent"></div>
+    </section>
+
+    <section id="borrowed-section">
+        <h2 data-i18n="borrowed"></h2>
+        <div id="borrowed"></div>
+    </section>
+
+    <button id="logout" class="help small" data-i18n="logout"></button>
+
+    <a id="create" href="#new" data-i18n-aria-label="newDebt">
+        <svg><use href="sprite.svg#plus"></use></svg>
+    </a>
+</main>
+
+<main id="new-page" class="hidden">
+    <header>
+        <a href="#" data-i18n-aria-label="back"><svg><use href="sprite.svg#prev"></use></svg></a>
+        <h1 data-i18n="newDebt"></h1>
+    </header>
+
+    <form id="new-form">
+        <label><span data-i18n="name"></span><input name="name" maxlength="40" autocomplete="off" required></label>
+        <label><span data-i18n="sum"></span><input name="sum" type="number" inputmode="decimal" min="1" step="any" required></label>
+        <div id="currencies">
+            <label><input type="radio" name="currency" value="RUB" checked><span class="tap">₽</span></label>
+            <label><input type="radio" name="currency" value="USD"><span class="tap">$</span></label>
+            <label><input type="radio" name="currency" value="EUR"><span class="tap">€</span></label>
+        </div>
+        <label><span data-i18n="yearRate"></span><input name="rate" type="number" inputmode="decimal" min="0" step="any" value="0" required></label>
+        <div class="line">
+            <span class="help" data-i18n="date"></span>
+            <span class="date-text mono small accent"></span>
+        </div>
+        <input name="date" type="hidden">
+        <div>
+            <div class="months">
+                <button class="prev-month" type="button" data-i18n-aria-label="prevMonth"><svg><use href="sprite.svg#prev"></use></svg></button>
+                <span class="month"></span>
+                <button class="next-month" type="button" data-i18n-aria-label="nextMonth"><svg><use href="sprite.svg#next"></use></svg></button>
+            </div>
+            <div class="weekdays days"></div>
+            <div class="dates days"></div>
+        </div>
+        <button class="tap selected" data-i18n="save"></button>
+    </form>
+</main>
+
+<main id="debt-page" class="hidden">
+    <header>
+        <a href="#" data-i18n-aria-label="back"><svg><use href="sprite.svg#prev"></use></svg></a>
+        <h1 id="debt-name"></h1>
+        <button id="invite"></button>
+    </header>
+
+    <div id="debt-sum"></div>
+    <p id="debt-info" class="gap"></p>
+
+    <div id="actions">
+        <button id="pay" class="tap selected" data-i18n="pay"></button>
+        <button id="increase" class="tap" data-i18n="increase"></button>
+        <button id="change-rate" class="tap" data-i18n="rate"></button>
+    </div>
+
+
+    <p id="chart-label" class="help tiny"></p>
+    <div id="chart">
+        <svg preserveAspectRatio="none"><path id="area"/><path id="line"/></svg>
+        <i id="cursor" class="hidden"></i>
+    </div>
+    <div id="chart-dates" class="help tiny"><span></span><span></span></div>
+
+    <h2 data-i18n="history"></h2>
+    <div id="events"></div>
+    <button id="more" class="accent" data-i18n="more"></button>
+    <button id="remove" class="red" data-i18n="remove"></button>
+</main>
+
+<dialog id="dialog">
+    <form id="dialog-form" method="dialog">
+        <div class="line">
+            <h1 id="dialog-title" tabindex="-1" autofocus></h1>
+            <span class="date-text mono small accent"></span>
+        </div>
+        <input name="date" type="hidden">
+        <input name="sum" type="number" inputmode="decimal" min="1" step="any" required data-i18n-placeholder="sum" data-i18n-aria-label="sum">
+        <input name="rate" type="number" inputmode="decimal" min="0" step="any" required data-i18n-placeholder="yearRate" data-i18n-aria-label="yearRate">
+        <button id="all" type="button" class="accent" data-i18n="all"></button>
+        <div>
+            <div class="months">
+                <button class="prev-month" type="button" data-i18n-aria-label="prevMonth"><svg><use href="sprite.svg#prev"></use></svg></button>
+                <span class="month"></span>
+                <button class="next-month" type="button" data-i18n-aria-label="nextMonth"><svg><use href="sprite.svg#next"></use></svg></button>
+            </div>
+            <div class="weekdays days"></div>
+            <div class="dates days"></div>
+        </div>
+        <footer>
+            <button id="cancel" type="button" data-i18n="cancel"></button>
+            <button class="accent">OK</button>
+        </footer>
+    </form>
+</dialog>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

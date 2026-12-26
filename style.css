@@ -1,0 +1,462 @@
+/* 1. Переменные */
+
+:root {
+    color-scheme: light dark;
+
+    --bg: #f7f6f4;
+    --text: #4d5156;
+    --head: white;
+    --icon: #5f646e;
+    --line: #e7e7e7;
+    --help: #767676;
+    --red: #c97b72;
+    --green: #4aaf8c;
+    --accent: #7a82da;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #2a2a2a;
+        --text: #c8c8c8;
+        --head: #333333;
+        --icon: #bcb6a6;
+        --line: #444444;
+        --help: #969595;
+        --accent: #c9a84c;
+    }
+}
+
+/* 2. База */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border: none;
+    font: 400 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+}
+
+body { background: var(--bg); }
+
+main {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 20px 20px calc(110px + env(safe-area-inset-bottom));
+}
+
+a { text-decoration: none; }
+
+button {
+    background: none;
+    cursor: pointer;
+}
+
+svg {
+    display: block;
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: var(--icon);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+h1 { font-size: 20px; }
+
+h2 {
+    margin: 20px 0 5px;
+    font-size: 30px;
+}
+
+[inert] { opacity: .6; }
+.hidden { display: none !important; }
+.help { color: var(--help); }
+.small { font-size: 14px; }
+.tiny { font-size: 12px; }
+.accent { color: var(--accent); }
+.red { color: var(--red); }
+.green { color: var(--green); }
+.mono { font-variant-numeric: tabular-nums; }
+
+.gap {
+    display: flex;
+    gap: 12px;
+}
+
+/* 3. Общие компоненты */
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: -10px;
+}
+
+h1, .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 56px;
+}
+
+.line .mono { white-space: nowrap; }
+
+.tap {
+    min-height: 50px;
+    padding: 0 20px;
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    color: var(--accent);
+}
+
+.tap.selected, :checked + .tap {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+form label > span:first-child { color: var(--help); }
+
+input:not([type=radio]) {
+    display: block;
+    width: 100%;
+    height: 50px;
+    padding: 0 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--head);
+    outline: none;
+    appearance: none;
+}
+
+input:focus { border-color: var(--accent); }
+
+/* 4. Вход и список */
+
+#login-page {
+    display: grid;
+    align-content: center;
+    gap: 10px;
+    min-height: 100vh;
+    text-align: center;
+}
+
+#login {
+    display: grid;
+    place-items: center;
+    margin-top: 20px;
+}
+
+#list-page h2 { color: var(--accent); }
+
+#logout { margin-top: 40px; }
+
+.total {
+    padding-top: 10px;
+    text-align: right;
+}
+
+.closed { opacity: .5; }
+
+#create {
+    position: fixed;
+    left: 50%;
+    bottom: calc(25px + env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateX(-50%);
+}
+
+#create svg {
+    width: 26px;
+    height: 26px;
+    stroke: var(--bg);
+}
+
+/* 5. Новый долг */
+
+#new-page { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+
+#new-form {
+    gap: 15px;
+    margin-top: 20px;
+}
+
+
+#currencies {
+    display: flex;
+    gap: 10px;
+}
+
+#currencies label { flex: 1; }
+
+#currencies input {
+    position: absolute;
+    opacity: 0;
+}
+
+#currencies .tap {
+    display: grid;
+    place-items: center;
+}
+
+#currencies :focus-visible + .tap { outline: 2px solid var(--text); }
+
+/* 6. Долг */
+
+#debt-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+#debt-sum {
+    margin-top: 20px;
+    font-size: 44px;
+    line-height: 1.2;
+    color: var(--accent);
+}
+
+#actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+#actions button {
+    flex: 1 1 auto;
+    padding: 0 12px;
+}
+
+/* Поля увеличивают область нажатия, а сам значок стоит у правого края */
+#invite {
+    flex: none;
+    margin: -8px -12px -8px auto;
+    padding: 8px;
+}
+
+#invite svg {
+    width: 28px;
+    height: 28px;
+    stroke: var(--accent);
+}
+
+#invite.seen svg { stroke: var(--help); }
+
+#chart-label { margin-top: 30px; }
+
+/* На всю ширину экрана. clip: точка у края не должна расширять страницу */
+#chart {
+    position: relative;
+    height: 180px;
+    margin: 0 -20px;
+    overflow-x: clip;
+    border-bottom: 1px solid var(--line);
+    cursor: crosshair;
+    touch-action: pan-y;
+}
+
+#chart svg {
+    width: 100%;
+    height: 100%;
+}
+
+#line {
+    stroke: var(--accent);
+    vector-effect: non-scaling-stroke;
+}
+
+#area {
+    fill: var(--accent);
+    stroke: none;
+    opacity: .12;
+}
+
+/* Точка на линии графика */
+#cursor {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--bg);
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translate(-50%, -50%);
+}
+
+#chart-dates {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+}
+
+#chart-dates span { font-size: inherit; color: inherit; }
+
+/* История занимает всю ширину, чтобы кнопки выезжали из-за края экрана */
+#events { margin: 0 -20px; }
+#events .line { padding: 0 20px; }
+
+/* Запись истории смахивается влево обычной прокруткой, за ней кнопки */
+.swipe {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: pointer;
+}
+
+.swipe::-webkit-scrollbar { display: none; }
+
+.swipe .line {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+}
+
+/* Название остается на месте, сдвигаются сумма и кнопки */
+.swipe .line > :first-child {
+    position: sticky;
+    left: 20px;
+    z-index: 1;
+    background: var(--bg);
+}
+
+.swipe button {
+    flex: none;
+    width: 60px;
+    background: var(--accent);
+}
+
+.swipe svg {
+    width: 22px;
+    height: 22px;
+    margin: auto;
+    stroke: var(--bg);
+}
+
+.swipe .edit { border-radius: 12px 0 0 12px; }
+.swipe button:last-child { scroll-snap-align: end; }
+.swipe .delete { background: var(--red); }
+
+#debt-page h2 { margin-top: 35px; }
+
+#more {
+    align-self: flex-start;
+    padding: 15px 0;
+}
+
+/* Внизу экрана, а при длинной истории — после нее */
+#remove {
+    margin: auto auto 0;
+    padding: 40px 20px 10px;
+}
+
+/* 7. Нижняя шторка */
+
+dialog {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90dvh;
+    margin: auto auto 0;
+    border-top: 1px solid var(--line);
+    border-radius: 20px 20px 0 0;
+    background: var(--bg);
+}
+
+/* Фокус сначала на заголовке, иначе клавиатура закроет календарь */
+#dialog-title { outline: none; }
+dialog[open] { animation: slide 220ms; }
+
+@keyframes slide {
+    from { transform: translateY(100%); }
+}
+
+dialog::backdrop { background: #0004; }
+dialog form { padding: 15px 20px max(10px, env(safe-area-inset-bottom)); }
+dialog input:disabled { display: none; }
+input::placeholder { color: var(--help); }
+
+dialog footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+}
+
+dialog footer button { padding: 10px; }
+#all { align-self: flex-start; }
+#cancel { margin-left: auto; }
+
+/* Календарь */
+.months {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.months button { padding: 5px 10px; }
+
+/* Ширина постоянная, чтобы стрелки не прыгали */
+.month {
+    width: 170px;
+    text-align: center;
+    word-spacing: 6px;
+}
+
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    justify-items: center;
+}
+
+/* Место на шесть недель, чтобы высота не менялась от месяца к месяцу */
+.dates {
+    grid-template-rows: repeat(6, 40px);
+    height: 240px;
+}
+
+.days span {
+    padding: 10px 0;
+    font-size: 14px;
+    color: var(--help);
+}
+
+.days button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.days .today { color: var(--accent); }
+
+.days :disabled {
+    color: var(--help);
+    opacity: .5;
+    cursor: default;
+}
+
+.days .selected {
+    background: var(--accent);
+    color: var(--bg);
+}
