@@ -244,6 +244,7 @@ const renderDebt = () => {
 
     show('actions', mine && sums.at(-1));
     show('invite', mine);
+    show('rename', mine);
     show('remove', mine || !sums.at(-1)); // должник убирает у себя только погашенный долг
 
     renderEvents();
@@ -305,6 +306,11 @@ const getEventRow = event => {
     line.onclick = () => row.scrollTo({left: row.scrollLeft ? 0 : row.scrollWidth, behavior: 'smooth'});
     row.onpointerdown = row.onwheel = () => closeRows(row);
     return row;
+};
+
+$('rename').onclick = () => {
+    const name = prompt(S.name, debt.name)?.trim();
+    if (name) change('rename', {id: debt.id, name});
 };
 
 $('remove').onclick = () => {

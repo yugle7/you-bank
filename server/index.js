@@ -54,6 +54,12 @@ const actions = {
         return {id};
     },
 
+    rename: async (storage, me, {id, name}) => {
+        const debt = await getMyDebt(storage, me, id);
+        debt.name = name;
+        await storage.saveDebt(debt);
+    },
+
     add: async (storage, me, {id, event}) => {
         const debt = await getMyDebt(storage, me, id);
         debt.events.push(toEvent(event));

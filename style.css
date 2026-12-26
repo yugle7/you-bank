@@ -249,7 +249,19 @@ input:focus { border-color: var(--accent); }
     padding: 0 12px;
 }
 
-/* Поля увеличивают область нажатия, а сам значок стоит у правого края */
+/* Поля увеличивают область нажатия, а сами значки стоят у имени и у правого края */
+#rename {
+    flex: none;
+    margin: -12px;
+    padding: 12px;
+}
+
+#rename svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--help);
+}
+
 #invite {
     flex: none;
     margin: -8px -12px -8px auto;
