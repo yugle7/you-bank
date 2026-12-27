@@ -276,11 +276,12 @@ $('more').onclick = () => {
 };
 
 const EVENT_TITLES = {loan: S.loan, pay: S.paid, increase: S.increased, rate: S.rate};
-const EVENT_COLORS = {pay: 'green', increase: 'red'};
-const getEventType = event => event === debt.events[0] ? 'loan' : !event.sum ? 'rate' : event.sum < 0 ? 'pay' : 'increase';
 
-// Что кредитор отдал, то должник забрал, и наоборот
-const OPPOSITE_TYPES = {pay: 'increase', increase: 'pay'};
+// Зеленым — деньги, которые пришли к тому, кто смотрит, красным — которые ушли
+const LENDER_COLORS = {pay: 'green', increase: 'red'};
+const BORROWER_COLORS = {pay: 'red', increase: 'green'};
+
+const getEventType = event => event === debt.events[0] ? 'loan' : !event.sum ? 'rate' : event.sum < 0 ? 'pay' : 'increase';
 
 // Кнопка со значком: имя значка, класса и подписи совпадают
 const createButton = (name, onclick) => {
@@ -298,14 +299,13 @@ const closeRows = except => {
 
 const getEventRow = event => {
     const type = getEventType(event);
-    const shownType = isMine(debt) ? type : OPPOSITE_TYPES[type] ?? type;
-    const color = EVENT_COLORS[shownType] ?? '';
+    const color = (isMine(debt) ? LENDER_COLORS : BORROWER_COLORS)[type] ?? '';
     const values = [];
     if (event.sum) values.push(getSumText(Math.abs(event.sum), debt.currency));
     if (event.rate !== undefined) values.push(getRateText(event.rate));
 
     const line = create('div', 'line',
-        create('span', color, EVENT_TITLES[shownType], create('div', 'help tiny', getDateText(event.date))),
+        create('span', color, EVENT_TITLES[type], create('div', 'help tiny', getDateText(event.date))),
         create('span', 'gap', ...values.map(text => create('span', `mono ${color}`, text))));
     if (!isMine(debt)) return line;
 

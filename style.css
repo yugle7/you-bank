@@ -254,7 +254,7 @@ input:focus { border-color: var(--accent); }
 
 #actions button {
     flex: 1 1 auto;
-    padding: 0 12px;
+    padding: 0 5px;
 }
 
 /* Имя меняется прямо в заголовке и выглядит обычным текстом */
