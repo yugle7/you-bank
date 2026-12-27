@@ -113,6 +113,8 @@ h1, .name {
 .line .mono { white-space: nowrap; }
 
 .tap {
+    display: grid;
+    place-items: center;
     min-height: 50px;
     padding: 0 20px;
     border: 1px solid var(--accent);
@@ -147,6 +149,15 @@ input:not([type=radio]) {
 
 input:focus { border-color: var(--accent); }
 
+/* Имя должника и дата выглядят обычным текстом, но их можно изменить */
+#debt-page #debt-name, .line .date-text {
+    height: auto;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+}
+
 /* 4. Вход и список */
 
 #login-page {
@@ -158,11 +169,6 @@ input:focus { border-color: var(--accent); }
 }
 
 #login-page h1 { font-size: 32px; }
-
-#login-page .tap {
-    display: grid;
-    place-items: center;
-}
 
 #google { margin-top: 20px; }
 #yandex { margin-bottom: 20px; }
@@ -209,7 +215,6 @@ input:focus { border-color: var(--accent); }
     margin-top: 20px;
 }
 
-
 #currencies {
     display: flex;
     gap: 10px;
@@ -220,11 +225,6 @@ input:focus { border-color: var(--accent); }
 #currencies input {
     position: absolute;
     opacity: 0;
-}
-
-#currencies .tap {
-    display: grid;
-    place-items: center;
 }
 
 #currencies :focus-visible + .tap { outline: 2px solid var(--text); }
@@ -257,16 +257,7 @@ input:focus { border-color: var(--accent); }
     padding: 0 5px;
 }
 
-/* Имя меняется прямо в заголовке и выглядит обычным текстом */
 #debt-page h1 { flex: 1; }
-
-#debt-page #debt-name {
-    height: auto;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: none;
-}
 
 /* Долг по ссылке без входа. Нажатия отключены, чтобы iPhone не увеличивал страницу из-за мелкого поля */
 #debt-page #debt-name.guest {
@@ -434,7 +425,20 @@ dialog footer button { padding: 10px; }
 #all { align-self: flex-start; }
 #cancel { margin-left: auto; }
 
-/* Календарь */
+/* 8. Календарь */
+
+/* Выглядит как 14px. Шрифт 16px уменьшен через transform, иначе iPhone при вводе увеличит страницу */
+.line .date-text {
+    width: 110px;
+    padding: 10px 0;
+    font-size: 16px;
+    text-align: right;
+    transform: scale(.875);
+    transform-origin: right;
+}
+
+.line .date-text:user-invalid { color: var(--red); }
+
 .months {
     display: flex;
     align-items: center;

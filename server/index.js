@@ -100,24 +100,12 @@ const actions = {
         return {id};
     },
 
-    rename: async (storage, me, {id, name}) => {
-        const debt = await getMyDebt(storage, me, id);
-        debt.name = name;
-        await storage.saveDebt(debt);
-    },
+    rename: (storage, me, {id, name}) => changeDebt(storage, me, id, debt => debt.name = name),
 
-    add: async (storage, me, {id, event}) => {
-        const debt = await getMyDebt(storage, me, id);
-        debt.events.push(toEvent(event));
-        await storage.saveDebt(debt);
-    },
+    add: (storage, me, {id, event}) => changeDebt(storage, me, id, debt => debt.events.push(toEvent(event))),
 
     // Кредитор отправляет ссылку
-    share: async (storage, me, {id, key}) => {
-        const debt = await getMyDebt(storage, me, id);
-        debt.key = key;
-        await storage.saveDebt(debt);
-    },
+    share: (storage, me, {id, key}) => changeDebt(storage, me, id, debt => debt.key = key),
 
     // Должник вошел и сохраняет долг у себя, после этого ссылка больше не действует
     accept: async (storage, me, {id, key}) => {
@@ -135,15 +123,12 @@ const actions = {
     },
 
     // Без event событие удаляется. Ищем его по содержимому: на другом устройстве историю могли изменить
-    edit: async (storage, me, {id, old, event}) => {
-        const debt = await getMyDebt(storage, me, id);
+    edit: (storage, me, {id, old, event}) => changeDebt(storage, me, id, debt => {
         const key = JSON.stringify(toEvent(old));
         const index = debt.events.findIndex(e => JSON.stringify(toEvent(e)) === key);
         if (index < 0) throw new Error('Событие не найдено');
-
         debt.events.splice(index, 1, ...(event ? [toEvent(event)] : []));
-        await storage.saveDebt(debt);
-    },
+    }),
 
     // Должник убирает долг только у себя, у кредитора долг остается
     leave: async (storage, me, {id}) => {
@@ -167,6 +152,12 @@ const getMyDebt = async (storage, me, id) => {
     const debt = await storage.getDebt(id);
     if (debt.lender.id !== me.id) throw new Error('Чужой долг');
     return debt;
+};
+
+const changeDebt = async (storage, me, id, change) => {
+    const debt = await getMyDebt(storage, me, id);
+    change(debt);
+    await storage.saveDebt(debt);
 };
 
 exports.handler = async (event, context) => {

@@ -7,6 +7,7 @@ const S = translations[language];
 
 const DAY = 24 * 60 * 60 * 1000;
 
+const APP_URL = new URL('.', location).href;
 const API_URL = 'https://functions.yandexcloud.net/d4esid3j94ocemgebd5b';
 
 // Приложения для входа, эти номера не секретные
@@ -43,6 +44,8 @@ const getSumText = (sum, currency) => new Intl.NumberFormat(language, {
 const getRateText = rate => `${rate.toLocaleString(language)}\u00a0%`; // неразрывный пробел
 
 const show = (id, visible) => $(id).classList.toggle('hidden', !visible);
+
+const getIcon = name => `<svg><use href="sprite.svg#${name}"></use></svg>`;
 
 // Текст добавляется через append, поэтому имена пользователей не могут стать разметкой
 const create = (tag, className, ...children) => {
@@ -127,7 +130,6 @@ const getHistory = events => {
     return sums;
 };
 
-const getSum = debt => getHistory(debt.events).at(-1);
 // События хранятся в порядке ввода, а дату можно выбрать прошлую
 const sortEvents = events => events.toSorted((a, b) => a.date.localeCompare(b.date));
 const getRate = debt => sortEvents(debt.events).findLast(e => e.rate !== undefined).rate;
@@ -157,7 +159,7 @@ const renderSection = (element, items) => {
 };
 
 const renderList = () => {
-    const items = state.debts.map(debt => ({debt, sum: getSum(debt)}));
+    const items = state.debts.map(debt => ({debt, sum: getHistory(debt.events).at(-1)}));
     const borrowed = items.filter(item => !isMine(item.debt));
 
     renderSection($('lent'), items.filter(item => isMine(item.debt)));
@@ -172,18 +174,35 @@ const getMonth = (day, add = 0) => {
     return Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + add, 1) / DAY;
 };
 
-// Возвращает функцию, которая показывает в форме дату и дни от min до max
-const createCalendar = (form, onSelect) => {
+// Дополняет дату по мере ввода: 5 → 05., 25.3 → 25.03., 25.12.26 → 25.12.2026
+const maskDate = text => text
+    .replace(/\b(\d)\D/g, '0$1') // точка после одной цифры
+    .replace(/\D/g, '')
+    .replace(/^([4-9]|3[2-9])/, '0$1') // такого дня нет, значит, это уже месяц
+    .replace(/(?<=^\d\d)([2-9]|1[3-9])/, '0$1') // такого месяца нет, значит, это уже год
+    .replace(/^00|(?<=^\d\d)00/g, '01')
+    .replace(/(?<=^\d{4})(?!19|20)\d\d/, '20$&')
+    .slice(0, 8)
+    .replace(/^\d\d|(?<=^\d\d)\d\d/g, '$&.');
+
+// Возвращает функцию, которая показывает в форме дату и дни от min до max, а при выборе даты вызывает onSelect
+const createCalendar = form => {
     const find = name => form.querySelector(`.${name}`);
-    let range; // какие даты можно выбрать: {min, max}
+    const input = find('date-text');
+    let options; // {min, max, onSelect}
     let month; // первый день показанного месяца
 
     const setDate = date => {
         form.date.value = date;
-        find('date-text').textContent = getDateText(date);
+        input.value = getDateText(date);
+        input.setCustomValidity('');
         showMonth(getMonth(toDay(date)));
-        onSelect?.(date);
+        options.onSelect?.(date);
     };
+
+    // Несуществующая дата (30.02) после преобразования изменится
+    const isAvailable = date =>
+        new Date(date).toJSON()?.slice(0, 10) === date && date >= options.min && date <= options.max;
 
     const showMonth = newMonth => {
         month = newMonth;
@@ -198,19 +217,32 @@ const createCalendar = (form, onSelect) => {
     const createDay = (date, number) => {
         const button = create('button', date === form.date.value ? 'selected' : date === getToday() ? 'today' : '', number);
         button.type = 'button';
-        button.disabled = date < range.min || date > range.max;
+        button.disabled = !isAvailable(date);
         button.onclick = () => setDate(date);
         return button;
     };
 
+    // Дату можно вписать. Новая цифра стирает все, что правее нее. Пока дата не подходит, форма не отправится
+    input.oninput = e => {
+        let text = input.value.slice(0, input.selectionStart);
+        if (e.inputType === 'deleteContentBackward') text = text.replace(/^(\d|\d\d\.\d)\d$/, '$1'); // точка стирается с цифрой
+        text = maskDate(text);
+
+        const date = text.split('.').reverse().join('-');
+        if (isAvailable(date)) return setDate(date);
+        input.value = text;
+        input.setCustomValidity(S.wrongDate);
+    };
+
+    find('calendar').append($('calendar').content.cloneNode(true));
     find('prev-month').onclick = () => showMonth(getMonth(month, -1));
     find('next-month').onclick = () => showMonth(getMonth(month, 1));
 
     // 5 января 1970 года был понедельник
     find('weekdays').append(...[4, 5, 6, 7, 8, 9, 10].map(day => create('span', '', formatDay(day, {weekday: 'short'}))));
 
-    return (date, newRange) => {
-        range = newRange;
+    return (date, newOptions) => {
+        options = newOptions;
         setDate(date);
     };
 };
@@ -286,7 +318,7 @@ const getEventType = event => event === debt.events[0] ? 'loan' : !event.sum ? '
 // Кнопка со значком: имя значка, класса и подписи совпадают
 const createButton = (name, onclick) => {
     const button = create('button', name);
-    button.innerHTML = `<svg><use href="sprite.svg#${name}"></use></svg>`;
+    button.innerHTML = getIcon(name);
     button.ariaLabel = S[name];
     button.onclick = onclick;
     return button;
@@ -325,22 +357,20 @@ $('debt-name').onchange = async () => {
 };
 
 $('remove').onclick = () => {
-    const mine = isMine(debt);
-    if (confirm(mine ? S.removeQuestion : S.leaveQuestion)) change(mine ? 'remove' : 'leave', {id: debt.id});
+    const [action, question] = isMine(debt) ? ['remove', S.removeQuestion] : ['leave', S.leaveQuestion];
+    if (confirm(question)) change(action, {id: debt.id});
 };
 
 // 9. Приглашение должника
 
-const getAppUrl = () => new URL('.', location).href;
-
 const renderInvite = (icon, text) => {
-    $('invite').innerHTML = `<svg><use href="sprite.svg#${icon}"></use></svg>`;
+    $('invite').innerHTML = getIcon(icon);
     $('invite').title = text; // подсказка для мыши и имя кнопки
 };
 
 $('invite').onclick = async () => {
     debt.key ??= crypto.randomUUID(); // когда должник войдет, сервер удалит ключ, и ссылка станет новой
-    const url = `${getAppUrl()}#invite=${debt.id}.${debt.key}`;
+    const url = `${APP_URL}#invite=${debt.id}.${debt.key}`;
     // Не ждем ответа: окно «Поделиться» открывается только сразу после нажатия
     const saving = change('share', {id: debt.id, key: debt.key});
     if (navigator.share) return navigator.share({url}).catch(() => {});
@@ -471,16 +501,15 @@ chart.onwheel = e => {
 const dialog = $('dialog');
 const dialogForm = $('dialog-form');
 
-let payEvents; // остальные события, если это списание
 // После списания сумма не должна уйти в минус ни в один из следующих дней. Списанный рубль уменьшает ее
 // и на проценты, которые он принес бы к этому дню, поэтому делим на то, во что он бы вырос
-const getMaxPay = date => {
-    const from = toDay(date) - toDay(payEvents[0].date);
-    const growth = getHistory([...payEvents.map(({date, rate}) => ({date, rate})), {date, sum: 1}]).slice(from);
-    return Math.round(Math.min(...getHistory(payEvents).slice(from).map((sum, i) => sum / growth[i])));
+const getMaxPay = (events, date) => {
+    const from = toDay(date) - toDay(events[0].date);
+    const growth = getHistory([...events.map(({date, rate}) => ({date, rate})), {date, sum: 1}]).slice(from);
+    return Math.round(Math.min(...getHistory(events).slice(from).map((sum, i) => sum / growth[i])));
 };
 
-const showDialogDate = createCalendar(dialogForm, date => dialogForm.sum.max = payEvents ? getMaxPay(date) : '');
+const showDialogDate = createCalendar(dialogForm);
 
 const openDialog = (type, event) => {
     const {sum, rate} = dialogForm;
@@ -498,11 +527,11 @@ const openDialog = (type, event) => {
     rate.value = (event?.rate ?? getRate(debt)) || ''; // пустое поле — 0 процентов
 
     // Выдача долга всегда раньше остальных событий
-    const range = isLoan
-        ? {min: '', max: sortEvents(others)[0]?.date ?? getToday()}
-        : {min: debt.events[0].date, max: getToday()};
-    payEvents = isPay && others;
-    showDialogDate(event?.date ?? getToday(), range);
+    showDialogDate(event?.date ?? getToday(), {
+        min: isLoan ? '' : debt.events[0].date,
+        max: isLoan && others.length ? sortEvents(others)[0].date : getToday(),
+        onSelect: date => sum.max = isPay ? getMaxPay(others, date) : ''
+    });
 
     dialogForm.onsubmit = () => {
         const newEvent = {date: dialogForm.date.value};
@@ -584,7 +613,7 @@ $('logout').onclick = () => {
     logout();
 };
 
-const getLoginUrl = (url, params) => `${url}?${new URLSearchParams({redirect_uri: getAppUrl(), ...params})}`;
+const getLoginUrl = (url, params) => `${url}?${new URLSearchParams({redirect_uri: APP_URL, ...params})}`;
 
 $('yandex').href = getLoginUrl('https://oauth.yandex.ru/authorize', {client_id: YANDEX_ID, response_type: 'token'});
 $('google').href = getLoginUrl('https://accounts.google.com/o/oauth2/v2/auth', {
