@@ -15,7 +15,7 @@ const GOOGLE_ID = '912721990024-tl9eak415l5vqfaorrum0cmt4voog5lc.apps.googleuser
 
 // Все данные под одним ключом: на github.io localStorage общий с другими приложениями
 const STORAGE_KEY = 'you-bank';
-const INVITE_KEY = 'you-bank-invite'; // приглашение ждет в sessionStorage, пока должник входит
+const INVITE_KEY = 'you-bank-invite'; // приглашение лежит в sessionStorage, пока должник не войдет
 const NO_STATE = {token: null, me: null, debts: []};
 
 let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? NO_STATE;
@@ -81,10 +81,10 @@ const update = ({me, debts, token = state.token}) => {
 
 // Без сети остаются сохраненные долги. Ответ, который устарел из-за изменения, не нужен
 const sync = async () => {
-    if (!state.token || document.body.inert) return;
+    if (!state.token && !debt || document.body.inert) return;
     const before = changes;
     try {
-        const data = await request('list');
+        const data = await (state.token ? request('list') : request('view', getInvite()));
         if (before === changes) update(data);
     } catch {
         if (state.token && !state.me) alert(S.failed);
@@ -98,8 +98,8 @@ const change = async (action, params) => {
         const data = await request(action, params);
         update(data);
         return data;
-    } catch {
-        if (state.token) alert(S.failed);
+    } catch (error) {
+        if (error.message !== '401') alert(S.failed);
     } finally {
         document.body.inert = false;
     }
@@ -132,7 +132,7 @@ const getSum = debt => getHistory(debt.events).at(-1);
 const sortEvents = events => events.toSorted((a, b) => a.date.localeCompare(b.date));
 const getRate = debt => sortEvents(debt.events).findLast(e => e.rate !== undefined).rate;
 
-const isMine = debt => debt.lender.id === state.me.id;
+const isMine = debt => !!state.me && debt.lender.id === state.me.id; // без входа видны только чужие долги
 const getName = debt => isMine(debt) ? debt.name : debt.lender.name;
 
 // 5. Список долгов
@@ -240,7 +240,8 @@ const renderDebt = () => {
     const mine = isMine(debt);
     sums = getHistory(debt.events);
 
-    $('debt-name').value = getName(debt);
+    // По ссылке открывают без списка «Я должен», поэтому поясняем, чей это долг
+    $('debt-name').value = state.token ? getName(debt) : `${S.borrowed}: ${getName(debt)}`;
     $('debt-name').readOnly = !mine;
     $('debt-sum').textContent = getSumText(sums.at(-1), debt.currency);
     $('debt-info').replaceChildren(
@@ -252,7 +253,9 @@ const renderDebt = () => {
 
     show('actions', mine && sums.at(-1));
     show('invite', mine);
-    show('remove', mine || !sums.at(-1)); // должник убирает у себя только погашенный долг
+    show('remove', mine || state.token && !sums.at(-1)); // должник убирает у себя только погашенный долг
+    show('debt-back', state.token);
+    show('keep', !state.token);
 
     renderEvents();
     renderChart();
@@ -336,22 +339,32 @@ const renderInvite = (icon, text) => {
 };
 
 $('invite').onclick = async () => {
-    const url = `${getAppUrl()}#invite=${debt.id}`;
+    debt.key ??= crypto.randomUUID(); // когда должник войдет, сервер удалит ключ, и ссылка станет новой
+    const url = `${getAppUrl()}#invite=${debt.id}.${debt.key}`;
     // Не ждем ответа: окно «Поделиться» открывается только сразу после нажатия
-    const reopening = debt.borrower && change('reopen', {id: debt.id});
+    const saving = change('share', {id: debt.id, key: debt.key});
     if (navigator.share) return navigator.share({url}).catch(() => {});
     await navigator.clipboard.writeText(url);
-    await reopening;
+    await saving;
     renderInvite('check', S.copied);
 };
 
-const acceptInvite = async () => {
-    const data = await change('accept', {id: sessionStorage.getItem(INVITE_KEY)});
-    if (!data) return;
+const getInvite = () => {
+    const [id, key] = sessionStorage.getItem(INVITE_KEY).split('.');
+    return {id, key};
+};
+
+// Без входа долг можно только посмотреть, а после входа он остается в списке должника
+const openInvite = async () => {
+    const invite = getInvite();
+    if (state.token) history.replaceState(null, '', `#${invite.id}`);
+
+    const data = await change(state.token ? 'accept' : 'view', invite);
+    if (!data) return renderPage();
+    if (!state.token) return;
 
     sessionStorage.removeItem(INVITE_KEY);
-    if (data.expired) return alert(S.expired);
-    location.hash = data.id;
+    if (data.expired) alert(S.expired);
 };
 
 // 10. График
@@ -507,35 +520,38 @@ dialog.onclick = e => {
     if (e.target === dialog) dialog.close();
 };
 
-// 12. Навигация: # — список, #new — новый долг, #id — долг
+// 12. Навигация: # — список, #new — новый долг, #id — долг, #invite=id.ключ — долг по ссылке
 
 const renderLogin = () => $('about').textContent = sessionStorage.getItem(INVITE_KEY) ? S.invited : S.about;
 
 const PAGES = {login: renderLogin, list: renderList, new: renderNew, debt: renderDebt};
 
 const renderPage = () => {
-    const hash = location.hash.slice(1);
-    debt = state.debts.find(d => d.id === hash);
-    const page = !state.token ? 'login' : debt ? 'debt' : hash === 'new' ? 'new' : 'list';
+    const id = location.hash.match(/[\w-]{36}/)?.[0];
+    debt = state.debts.find(d => d.id === id);
+    const page = debt ? 'debt' : !state.token ? 'login' : location.hash === '#new' ? 'new' : 'list';
 
     for (const name in PAGES) show(`${name}-page`, name === page);
     PAGES[page]();
 };
 
-// После входа Яндекс возвращает с #access_token=..., Google — с #id_token=..., а приглашение приходит как #invite=...
+// После входа Яндекс возвращает с #access_token=..., а Google — с #id_token=...
 const openHash = () => {
     const params = new URLSearchParams(location.hash.slice(1));
     const token = params.get('access_token') ?? params.get('id_token');
-    // Берем только сам номер долга: при пересылке к ссылке может приклеиться текст
-    const invite = location.hash.match(/invite=([\w-]{36})/)?.[1];
+    // Берем только номер и ключ: при пересылке к ссылке может приклеиться текст
+    const invite = location.hash.match(/invite=([\w-]{36}(\.[\w-]{36})?)/)?.[1];
 
-    if (token) state = {...NO_STATE, token};
+    if (token) {
+        state = {...NO_STATE, token};
+        history.replaceState(null, '', '#');
+    }
     if (invite) sessionStorage.setItem(INVITE_KEY, invite);
-    if (token || invite) history.replaceState(null, '', '#');
     showAll = false;
 
-    renderPage();
-    if (state.token && sessionStorage.getItem(INVITE_KEY)) acceptInvite();
+    // Без входа ждем долг, иначе перед ним мелькнет экран входа
+    if (state.token || !invite) renderPage();
+    if (invite || state.token && sessionStorage.getItem(INVITE_KEY)) openInvite();
 };
 
 window.onhashchange = () => {

@@ -88,10 +88,11 @@
         <h2>2. Information You Enter</h2>
         <p>For every debt the application stores the borrower's name as you typed it, the currency, amounts, interest rates, dates and history, as well as the user IDs and names of the lender and the borrower. You do not have to enter the borrower's real name: a nickname works too.</p>
         <p>This data is stored in Yandex Object Storage (Yandex Cloud, servers in Russia). A copy of your debts is also kept in the browser storage on your device, so that you can see them offline.</p>
+        <p>A debt can be viewed by link without signing in. In this case the application does not ask who you are and does not store anything about you on the server.</p>
 
         <h2>3. Who Can See Your Debts</h2>
-        <p>A debt is available to two people: the lender who created it and the borrower who opened the invitation link. The borrower receives the whole record of the debt, including the lender's name, amounts and history. The lender sees the name from the borrower's account.</p>
-        <p>The invitation link works for the first person who opens it and signs in, so send it only to the borrower. If the lender sends the link again, the next person who opens it replaces the previous borrower.</p>
+        <p>A debt is available to the lender who created it and to everyone who has its link, even without signing in, so send the link only to the borrower. By link you can see the lender's name, amounts, interest rates and history, but not the name the lender gave the borrower. Only the lender can change the debt.</p>
+        <p>When the borrower opens the link and signs in, the debt appears in their list, the lender sees the name from their account, and the link stops working for everyone else. If the lender then sends a new link, the previous borrower stops seeing the debt as soon as the new link is opened.</p>
         <p>Data is transferred over an encrypted connection, but it is not end-to-end encrypted: the developer has technical access to the storage and uses it only to keep the application running and to fix errors.</p>
 
         <h2>4. Data Collection and Analytics</h2>
@@ -103,7 +104,7 @@
 
         <h2>6. Storage Period and Deletion</h2>
         <p>Debts are stored until they are deleted. The lender can delete a debt at any time: it is erased from the server together with its history and disappears for the borrower too. The borrower can remove a settled debt from their own list: their user ID and name are erased from the record, and the lender keeps the debt.</p>
-        <p>Signing out deletes the debts and the access token from your device. The debts remain on the server; if you signed in with Google, the token is deleted from the server too.</p>
+        <p>Signing out deletes the debts and the access token from your device. The debts remain on the server; if you signed in with Google, the token is deleted from the server too. If you viewed a debt without signing in, its copy is kept in your browser until you clear the browser data.</p>
         <p>To receive a copy of your data, or to delete data that you cannot delete in the application, write to the developer.</p>
 
         <h2>7. Contact</h2>
@@ -122,10 +123,11 @@
         <h2>2. Данные, которые вы вводите</h2>
         <p>Для каждого долга приложение хранит имя должника, как вы его написали, валюту, суммы, проценты, даты и историю, а также номера и имена пользователей: кредитора и должника. Настоящее имя должника указывать не обязательно, подойдет и прозвище.</p>
         <p>Эти данные хранятся в Yandex Object Storage (Yandex Cloud, серверы в России). Копия ваших долгов есть и в хранилище браузера на вашем устройстве, чтобы их можно было посмотреть без интернета.</p>
+        <p>Долг можно посмотреть по ссылке без входа. В этом случае приложение не спрашивает, кто вы, и ничего о вас не хранит на сервере.</p>
 
         <h2>3. Кто видит ваши долги</h2>
-        <p>Долг доступен двум людям: кредитору, который его создал, и должнику, который открыл ссылку-приглашение. Должник получает всю запись о долге, в том числе имя кредитора, суммы и историю. Кредитор видит имя из аккаунта должника.</p>
-        <p>Ссылка-приглашение действует для первого, кто ее откроет и войдет, поэтому отправляйте ее только должнику. Если кредитор отправит ссылку еще раз, следующий, кто ее откроет, заменит прежнего должника.</p>
+        <p>Долг доступен кредитору, который его создал, и всем, у кого есть ссылка на него, даже без входа, поэтому отправляйте ссылку только должнику. По ссылке видны имя кредитора, суммы, проценты и история, но не имя, под которым кредитор записал должника. Менять долг может только кредитор.</p>
+        <p>Когда должник откроет ссылку и войдет, долг появится в его списке, кредитор увидит имя из его аккаунта, а для остальных ссылка перестанет действовать. Если после этого кредитор отправит новую ссылку, прежний должник перестанет видеть долг, как только ее откроют.</p>
         <p>Данные передаются по защищенному соединению, но сквозного шифрования нет: у разработчика есть технический доступ к хранилищу, и он пользуется им только для работы приложения и исправления ошибок.</p>
 
         <h2>4. Сбор данных и аналитика</h2>
@@ -137,7 +139,7 @@
 
         <h2>6. Срок хранения и удаление</h2>
         <p>Долги хранятся, пока их не удалят. Кредитор может удалить долг в любой момент: он стирается с сервера вместе с историей и исчезает и у должника. Должник может убрать погашенный долг из своего списка: его номер и имя стираются из записи, а у кредитора долг остается.</p>
-        <p>При выходе долги и ключ доступа удаляются с вашего устройства. На сервере долги остаются, а ключ, если вы входили через Google, удаляется и там.</p>
+        <p>При выходе долги и ключ доступа удаляются с вашего устройства. На сервере долги остаются, а ключ, если вы входили через Google, удаляется и там. Если вы смотрели долг без входа, его копия остается в браузере, пока вы не очистите данные браузера.</p>
         <p>Чтобы получить копию своих данных или удалить то, что нельзя удалить в приложении, напишите разработчику.</p>
 
         <h2>7. Контакты</h2>

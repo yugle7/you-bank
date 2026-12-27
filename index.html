@@ -17,12 +17,17 @@
 <main id="login-page" class="hidden">
     <h1 data-i18n="title"></h1>
     <p id="about" class="help"></p>
-    <a id="google" class="tap selected" data-i18n="google"></a>
+    <a id="google" class="tap selected">Google</a>
     <a id="yandex" class="tap" data-i18n="yandex"></a>
-    <a href="privacy.html" class="help small" data-i18n="privacy"></a>
+    <a href="privacy.html" class="help small" data-i18n="privacyPolicy"></a>
 </main>
 
 <main id="list-page" class="hidden">
+    <nav>
+        <button id="logout" class="help small" data-i18n="logout"></button>
+        <a href="privacy.html" class="help small" data-i18n="privacy"></a>
+    </nav>
+
     <section>
         <h2 data-i18n="lent"></h2>
         <div id="lent"></div>
@@ -32,11 +37,6 @@
         <h2 data-i18n="borrowed"></h2>
         <div id="borrowed"></div>
     </section>
-
-    <footer>
-        <button id="logout" class="help small" data-i18n="logout"></button>
-        <a href="privacy.html" class="help small" data-i18n="privacy"></a>
-    </footer>
 
     <a id="create" href="#new" data-i18n-aria-label="newDebt">
         <svg><use href="sprite.svg#plus"></use></svg>
@@ -78,7 +78,7 @@
 
 <main id="debt-page" class="hidden">
     <header>
-        <a href="#" data-i18n-aria-label="back"><svg><use href="sprite.svg#prev"></use></svg></a>
+        <a id="debt-back" href="#" data-i18n-aria-label="back"><svg><use href="sprite.svg#prev"></use></svg></a>
         <h1><input id="debt-name" maxlength="40" autocomplete="off" data-i18n-aria-label="name"></h1>
         <button id="invite"></button>
     </header>
@@ -92,7 +92,6 @@
         <button id="change-rate" class="tap" data-i18n="rate"></button>
     </div>
 
-
     <p id="chart-label" class="help tiny"></p>
     <div id="chart">
         <svg preserveAspectRatio="none"><path id="area"/><path id="line"/></svg>
@@ -104,6 +103,7 @@
     <div id="events"></div>
     <button id="more" class="accent" data-i18n="more"></button>
     <button id="remove" class="red" data-i18n="remove"></button>
+    <a id="keep" href="#" class="accent" data-i18n="keep"></a>
 </main>
 
 <dialog id="dialog">

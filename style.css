@@ -92,8 +92,9 @@ header {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-left: -10px;
 }
+
+header a { margin-left: -10px; }
 
 h1, .name {
     overflow: hidden;
@@ -166,10 +167,9 @@ input:focus { border-color: var(--accent); }
 
 #list-page h2 { color: var(--accent); }
 
-#list-page footer {
+#list-page nav {
     display: flex;
     justify-content: space-between;
-    margin-top: 40px;
 }
 
 .total {
@@ -385,7 +385,7 @@ input:focus { border-color: var(--accent); }
 }
 
 /* Внизу экрана, а при длинной истории — после нее */
-#remove {
+#remove, #keep {
     margin: auto auto 0;
     padding: 40px 20px 10px;
 }

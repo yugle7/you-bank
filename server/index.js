@@ -67,6 +67,29 @@ const getStorage = iamToken => {
 
 const toEvent = ({date, sum, rate}) => ({date, sum, rate});
 
+// Должник не получает ключ ссылки, номер кредитора и имя, под которым его записал кредитор
+const toBorrower = ({id, lender, currency, events}) => ({id, lender: {name: lender.name}, currency, events});
+
+// Ссылка-приглашение содержит номер долга и ключ. Она действует, пока должник по ней не вошел
+const hasAccess = (debt, key) => !!debt?.key && debt.key === key;
+
+const removeBorrower = async (storage, debt) => {
+    await storage.unmark(debt.borrower.id, debt.id);
+    delete debt.borrower;
+};
+
+// Долг по ссылке, без входа. Прежний должник с этого момента его не видит
+const view = async (storage, {id, key}) => {
+    const debt = await storage.getDebt(id);
+    if (!hasAccess(debt, key)) return {me: null, debts: []};
+
+    if (debt.borrower) {
+        await removeBorrower(storage, debt);
+        await storage.saveDebt(debt);
+    }
+    return {me: null, debts: [toBorrower(debt)]};
+};
+
 const actions = {
     list: () => {},
 
@@ -89,28 +112,26 @@ const actions = {
         await storage.saveDebt(debt);
     },
 
-    // Ссылка-приглашение одноразовая: после подключения должника другой человек по ней не войдет
-    accept: async (storage, me, {id}) => {
+    // Кредитор отправляет ссылку
+    share: async (storage, me, {id, key}) => {
+        const debt = await getMyDebt(storage, me, id);
+        debt.key = key;
+        await storage.saveDebt(debt);
+    },
+
+    // Должник вошел и сохраняет долг у себя, после этого ссылка больше не действует
+    accept: async (storage, me, {id, key}) => {
         const debt = await storage.getDebt(id);
-        if (!debt) return {expired: true};
-        if (debt.lender.id === me.id) return {id};
-        if (debt.borrower?.id !== me.id) {
-            if (debt.borrower && !debt.open) return {expired: true};
-            if (debt.borrower) await storage.unmark(debt.borrower.id, id);
+        if (debt?.lender.id === me.id) return {};
+        if (debt?.borrower?.id !== me.id) {
+            if (!hasAccess(debt, key)) return {expired: true};
+            if (debt.borrower) await removeBorrower(storage, debt);
 
             debt.borrower = me;
-            delete debt.open;
+            delete debt.key;
             await storage.saveDebt(debt);
         }
         await storage.mark(me.id, id);
-        return {id};
-    },
-
-    // Кредитор отправляет ссылку повторно: следующий, кто ее откроет, заменит прежнего должника
-    reopen: async (storage, me, {id}) => {
-        const debt = await getMyDebt(storage, me, id);
-        debt.open = true;
-        await storage.saveDebt(debt);
     },
 
     // Без event событие удаляется. Ищем его по содержимому: на другом устройстве историю могли изменить
@@ -129,8 +150,7 @@ const actions = {
         const debt = await storage.getDebt(id);
         if (debt.borrower?.id !== me.id) throw new Error('Чужой долг');
 
-        await storage.unmark(me.id, id);
-        delete debt.borrower;
+        await removeBorrower(storage, debt);
         await storage.saveDebt(debt);
     },
 
@@ -159,13 +179,16 @@ exports.handler = async (event, context) => {
         if (isSession(token)) await storage.removeUser(token);
         return answer(200, {});
     }
+    if (action === 'view') return answer(200, await view(storage, params));
 
     const me = await getMe(storage, token);
     if (!me) return answer(401, {});
 
     const result = await actions[action](storage, me, params);
     const ids = await storage.getIds(me.id);
-    const debts = (await Promise.all(ids.map(storage.getDebt))).filter(Boolean); // долг могли только что удалить
+    const debts = (await Promise.all(ids.map(storage.getDebt)))
+        .filter(Boolean) // долг могли только что удалить
+        .map(debt => debt.lender.id === me.id ? debt : toBorrower(debt));
     if (!isGoogle(token)) return answer(200, {me, debts, ...result});
 
     // Токен Google действует час, поэтому в ответ приложение получает собственный, бессрочный
