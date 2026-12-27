@@ -2,6 +2,7 @@ const CACHE = 'you-bank';
 
 const URLS = [
     './',
+    'privacy.html',
     'style.css',
     'data.js',
     'script.js',

@@ -156,15 +156,21 @@ input:focus { border-color: var(--accent); }
     text-align: center;
 }
 
-#login {
+#login-page .tap {
     display: grid;
     place-items: center;
-    margin-top: 20px;
 }
+
+#google { margin-top: 20px; }
+#yandex { margin-bottom: 20px; }
 
 #list-page h2 { color: var(--accent); }
 
-#logout { margin-top: 40px; }
+#list-page footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+}
 
 .total {
     padding-top: 10px;

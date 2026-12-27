@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="theme-color" content="#f7f6f4" media="(prefers-color-scheme: light)"/>
+    <meta name="theme-color" content="#2a2a2a" media="(prefers-color-scheme: dark)"/>
+    <meta name="description" content="Privacy Policy for You Bank"/>
+    <title>Privacy Policy — You Bank</title>
+    <link rel="stylesheet" href="style.css"/>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+
+    <style>
+        main {
+            max-width: 720px;
+            padding: 70px 30px 40px;
+        }
+
+        h1 {
+            font-size: 28px;
+            line-height: 1.2;
+            white-space: normal;
+        }
+
+        h2 {
+            margin: 28px 0 10px;
+            font-size: 22px;
+        }
+
+        p {
+            margin: 10px 0;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        p a {
+            font-size: inherit;
+            color: var(--accent);
+        }
+
+        #back {
+            position: fixed;
+            top: 8px;
+            left: 10px;
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: .6;
+        }
+
+        #back svg { stroke: var(--bg); }
+
+        nav {
+            position: absolute;
+            top: 8px;
+            right: 20px;
+        }
+
+        nav button { padding: 10px; }
+
+        /* Виден только выбранный язык */
+        [lang=en] article[lang=ru], [lang=ru] article[lang=en] { display: none; }
+        [lang=en] [value=en], [lang=ru] [value=ru] { color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<a id="back" href="./" aria-label="Back"><svg><use href="sprite.svg#prev"></use></svg></a>
+
+<nav>
+    <button value="en">Eng</button>
+    <button value="ru">Рус</button>
+</nav>
+
+<main>
+    <article lang="en">
+        <h1>Privacy Policy</h1>
+        <p class="help">You Bank · 2026-12-27</p>
+        <p>This Privacy Policy explains how the You Bank application handles user data.</p>
+
+        <h2>1. Sign-In</h2>
+        <p>You sign in with Google or Yandex ID. The application never sees your password. From your account it stores only your user ID and your name (for Yandex, your login if the account has no name). It does not request your email address or contacts from Google.</p>
+        <p>To confirm who you are, an access token is kept on your device and sent to the application's cloud function with every request. When you sign in with Yandex ID, this token is issued by Yandex and the function does not store it. When you sign in with Google, the function checks the sign-in with Google once and issues its own token, which is stored together with your user ID and name until you sign out.</p>
+
+        <h2>2. Information You Enter</h2>
+        <p>For every debt the application stores the borrower's name as you typed it, the currency, amounts, interest rates, dates and history, as well as the user IDs and names of the lender and the borrower. You do not have to enter the borrower's real name: a nickname works too.</p>
+        <p>This data is stored in Yandex Object Storage (Yandex Cloud, servers in Russia). A copy of your debts is also kept in the browser storage on your device, so that you can see them offline.</p>
+
+        <h2>3. Who Can See Your Debts</h2>
+        <p>A debt is available to two people: the lender who created it and the borrower who opened the invitation link. The borrower receives the whole record of the debt, including the lender's name, amounts and history. The lender sees the name from the borrower's account.</p>
+        <p>The invitation link works for the first person who opens it and signs in, so send it only to the borrower. If the lender sends the link again, the next person who opens it replaces the previous borrower.</p>
+        <p>Data is transferred over an encrypted connection, but it is not end-to-end encrypted: the developer has technical access to the storage and uses it only to keep the application running and to fix errors.</p>
+
+        <h2>4. Data Collection and Analytics</h2>
+        <p>You Bank does not use analytics, advertising trackers or profiling, and does not sell your data.</p>
+        <p>The application relies on GitHub Pages (hosts the application's files), Google or Yandex ID (sign-in) and Yandex Cloud (cloud function and storage). Like any website, these services receive technical data such as your IP address and handle it under their own privacy policies.</p>
+
+        <h2>5. Not a Bank</h2>
+        <p>Despite its name, You Bank is not a bank. It only keeps records: it does not transfer money, has no access to your bank accounts or cards and does not check whether a debt is real. Interest is an estimate; the records are not a contract or financial advice.</p>
+
+        <h2>6. Storage Period and Deletion</h2>
+        <p>Debts are stored until they are deleted. The lender can delete a debt at any time: it is erased from the server together with its history and disappears for the borrower too. The borrower can remove a settled debt from their own list: their user ID and name are erased from the record, and the lender keeps the debt.</p>
+        <p>Signing out deletes the debts and the access token from your device. The debts remain on the server; if you signed in with Google, the token is deleted from the server too.</p>
+        <p>To receive a copy of your data, or to delete data that you cannot delete in the application, write to the developer.</p>
+
+        <h2>7. Contact</h2>
+        <p>If you have questions about this policy, write to <a href="mailto:yuzhakov.gleb@gmail.com?subject=You%20Bank">yuzhakov.gleb@gmail.com</a>.</p>
+    </article>
+
+    <article lang="ru">
+        <h1>Политика конфиденциальности</h1>
+        <p class="help">Ты Банк · 2026-12-27</p>
+        <p>Эта политика описывает, как приложение «Ты Банк» обращается с данными пользователя.</p>
+
+        <h2>1. Вход</h2>
+        <p>Вы входите через Google или Яндекс ID. Пароль приложение не видит. Из вашего аккаунта оно хранит только номер пользователя и имя (для Яндекса — логин, если имя не указано). Адрес почты и контакты у Google приложение не запрашивает.</p>
+        <p>Чтобы подтвердить, что это вы, на вашем устройстве хранится ключ доступа, который с каждым запросом отправляется в облачную функцию приложения. При входе с Яндекс ID этот ключ выдает Яндекс, и функция его не сохраняет. При входе через Google функция один раз проверяет вход у Google и выдает собственный ключ, который хранится вместе с вашим номером и именем, пока вы не выйдете.</p>
+
+        <h2>2. Данные, которые вы вводите</h2>
+        <p>Для каждого долга приложение хранит имя должника, как вы его написали, валюту, суммы, проценты, даты и историю, а также номера и имена пользователей: кредитора и должника. Настоящее имя должника указывать не обязательно, подойдет и прозвище.</p>
+        <p>Эти данные хранятся в Yandex Object Storage (Yandex Cloud, серверы в России). Копия ваших долгов есть и в хранилище браузера на вашем устройстве, чтобы их можно было посмотреть без интернета.</p>
+
+        <h2>3. Кто видит ваши долги</h2>
+        <p>Долг доступен двум людям: кредитору, который его создал, и должнику, который открыл ссылку-приглашение. Должник получает всю запись о долге, в том числе имя кредитора, суммы и историю. Кредитор видит имя из аккаунта должника.</p>
+        <p>Ссылка-приглашение действует для первого, кто ее откроет и войдет, поэтому отправляйте ее только должнику. Если кредитор отправит ссылку еще раз, следующий, кто ее откроет, заменит прежнего должника.</p>
+        <p>Данные передаются по защищенному соединению, но сквозного шифрования нет: у разработчика есть технический доступ к хранилищу, и он пользуется им только для работы приложения и исправления ошибок.</p>
+
+        <h2>4. Сбор данных и аналитика</h2>
+        <p>Приложение не использует аналитику, рекламные трекеры и профилирование и не продает ваши данные.</p>
+        <p>Для работы приложению нужны GitHub Pages (файлы приложения), Google или Яндекс ID (вход) и Yandex Cloud (облачная функция и хранилище). Как и любой сайт, эти сервисы получают технические данные, например IP-адрес, и обращаются с ними по своим политикам.</p>
+
+        <h2>5. Это не банк</h2>
+        <p>Несмотря на название, «Ты Банк» — не банк. Приложение только ведет записи: оно не переводит деньги, не имеет доступа к вашим счетам и картам и не проверяет, существует ли долг на самом деле. Проценты — это оценка, а записи не заменяют договор и не являются финансовой консультацией.</p>
+
+        <h2>6. Срок хранения и удаление</h2>
+        <p>Долги хранятся, пока их не удалят. Кредитор может удалить долг в любой момент: он стирается с сервера вместе с историей и исчезает и у должника. Должник может убрать погашенный долг из своего списка: его номер и имя стираются из записи, а у кредитора долг остается.</p>
+        <p>При выходе долги и ключ доступа удаляются с вашего устройства. На сервере долги остаются, а ключ, если вы входили через Google, удаляется и там.</p>
+        <p>Чтобы получить копию своих данных или удалить то, что нельзя удалить в приложении, напишите разработчику.</p>
+
+        <h2>7. Контакты</h2>
+        <p>Если у вас есть вопросы о политике, напишите на <a href="mailto:yuzhakov.gleb@gmail.com?subject=You%20Bank">yuzhakov.gleb@gmail.com</a>.</p>
+    </article>
+</main>
+
+<script>
+    const html = document.documentElement;
+    if (navigator.language.startsWith('ru')) html.lang = 'ru';
+    document.querySelector('nav').onclick = e => html.lang = e.target.value ?? html.lang;
+</script>
+</body>
+</html>

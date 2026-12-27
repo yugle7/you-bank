@@ -1,8 +1,10 @@
 // Облачная функция: POST {token, action, ...}, в ответ {me, debts}.
 // Долг лежит в debts/<id>.json, а пустой файл users/<userId>/<id> отмечает, что пользователь в нем участвует.
+// Файл sessions/<token>.json хранит пользователя, который вошел через Google.
 // Переменные окружения: BUCKET и CLIENT_ID (приложение в Яндекс OAuth)
 
 const {BUCKET, CLIENT_ID} = process.env;
+const GOOGLE_ID = '912721990024-tl9eak415l5vqfaorrum0cmt4voog5lc.apps.googleusercontent.com'; // приложение в Google
 
 const answer = (statusCode, data) => ({
     statusCode,
@@ -10,12 +12,28 @@ const answer = (statusCode, data) => ({
     body: JSON.stringify(data)
 });
 
-const getMe = async token => {
+// Токен, выданный другому приложению, не подходит
+const getYandexUser = async token => {
     const res = await fetch('https://login.yandex.ru/info', {headers: {Authorization: `OAuth ${token}`}});
     if (!res.ok) return null;
     const user = await res.json();
-    // Токен, выданный другому приложению, не подходит
     return user.client_id === CLIENT_ID ? {id: user.id, name: user.real_name || user.login} : null;
+};
+
+const getGoogleUser = async token => {
+    const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`);
+    if (!res.ok) return null;
+    const user = await res.json();
+    return user.aud === GOOGLE_ID ? {id: `google-${user.sub}`, name: user.name} : null;
+};
+
+const isGoogle = token => token.startsWith('eyJ'); // так начинается любой JWT
+const isSession = token => token.startsWith('session-');
+
+const getMe = (storage, token) => {
+    if (isGoogle(token)) return getGoogleUser(token);
+    if (isSession(token)) return storage.getUser(token);
+    return getYandexUser(token);
 };
 
 const getStorage = iamToken => {
@@ -23,16 +41,21 @@ const getStorage = iamToken => {
         const res = await fetch(`https://storage.yandexcloud.net/${BUCKET}${path}`, {
             method, body, headers: {Authorization: `Bearer ${iamToken}`}
         });
+        if (res.status === 404 && method === 'GET') return null;
         if (!res.ok) throw new Error(`${method} ${path}: ${res.status}`);
         return res.text();
     };
     const debtPath = id => `/debts/${encodeURIComponent(id)}.json`;
+    const sessionPath = token => `/sessions/${encodeURIComponent(token)}.json`;
     const markPath = (userId, id) => `/users/${userId}/${id}`;
 
     return {
         getDebt: async id => JSON.parse(await request(debtPath(id))),
         saveDebt: debt => request(debtPath(debt.id), 'PUT', JSON.stringify(debt)),
         removeDebt: id => request(debtPath(id), 'DELETE'),
+        getUser: async token => JSON.parse(await request(sessionPath(token))),
+        saveUser: (token, user) => request(sessionPath(token), 'PUT', JSON.stringify(user)),
+        removeUser: token => request(sessionPath(token), 'DELETE'),
         mark: (userId, id) => request(markPath(userId, id), 'PUT', ''),
         unmark: (userId, id) => request(markPath(userId, id), 'DELETE'),
         getIds: async userId => {
@@ -68,9 +91,7 @@ const actions = {
 
     // Ссылка-приглашение одноразовая: после подключения должника другой человек по ней не войдет
     accept: async (storage, me, {id}) => {
-        const debt = await storage.getDebt(id).catch(error => {
-            if (!error.message.endsWith('404')) throw error;
-        });
+        const debt = await storage.getDebt(id);
         if (!debt) return {expired: true};
         if (debt.lender.id === me.id) return {id};
         if (debt.borrower?.id !== me.id) {
@@ -132,11 +153,23 @@ exports.handler = async (event, context) => {
     const body = event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString() : event.body;
     const {token, action, ...params} = JSON.parse(body);
 
-    const me = await getMe(token);
+    const storage = getStorage(context.token.access_token);
+
+    if (action === 'logout') {
+        if (isSession(token)) await storage.removeUser(token);
+        return answer(200, {});
+    }
+
+    const me = await getMe(storage, token);
     if (!me) return answer(401, {});
 
-    const storage = getStorage(context.token.access_token);
     const result = await actions[action](storage, me, params);
     const ids = await storage.getIds(me.id);
-    return answer(200, {me, debts: await Promise.all(ids.map(storage.getDebt)), ...result});
+    const debts = (await Promise.all(ids.map(storage.getDebt))).filter(Boolean); // долг могли только что удалить
+    if (!isGoogle(token)) return answer(200, {me, debts, ...result});
+
+    // Токен Google действует час, поэтому в ответ приложение получает собственный, бессрочный
+    const session = `session-${crypto.randomUUID()}`;
+    await storage.saveUser(session, me);
+    return answer(200, {me, debts, token: session, ...result});
 };

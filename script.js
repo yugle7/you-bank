@@ -8,7 +8,10 @@ const S = translations[language];
 const DAY = 24 * 60 * 60 * 1000;
 
 const API_URL = 'https://functions.yandexcloud.net/d4esid3j94ocemgebd5b';
-const CLIENT_ID = 'aaf3f75ab5304606a4487bc83812233e'; // приложение в Яндекс OAuth
+
+// Приложения для входа, эти номера не секретные
+const YANDEX_ID = 'aaf3f75ab5304606a4487bc83812233e';
+const GOOGLE_ID = '912721990024-tl9eak415l5vqfaorrum0cmt4voog5lc.apps.googleusercontent.com';
 
 // Все данные под одним ключом: на github.io localStorage общий с другими приложениями
 const STORAGE_KEY = 'you-bank';
@@ -57,7 +60,10 @@ const setState = newState => {
     renderPage();
 };
 
-const logout = () => setState(NO_STATE);
+const logout = () => {
+    changes++; // ответ, который придет после выхода, не нужен
+    setState(NO_STATE);
+};
 
 // Любое действие возвращает свежий список долгов
 const request = async (action, params) => {
@@ -67,9 +73,10 @@ const request = async (action, params) => {
     return res.json();
 };
 
-const update = ({me, debts}) => {
+// После входа через Google сервер присылает новый токен
+const update = ({me, debts, token = state.token}) => {
     debts.sort((a, b) => b.events[0].date.localeCompare(a.events[0].date));
-    setState({...state, me, debts});
+    setState({token, me, debts});
 };
 
 // Без сети остаются сохраненные долги. Ответ, который устарел из-за изменения, не нужен
@@ -515,9 +522,10 @@ const renderPage = () => {
     PAGES[page]();
 };
 
-// После входа Яндекс возвращает с #access_token=..., а приглашение приходит как #invite=...
+// После входа Яндекс возвращает с #access_token=..., Google — с #id_token=..., а приглашение приходит как #invite=...
 const openHash = () => {
-    const token = new URLSearchParams(location.hash.slice(1)).get('access_token');
+    const params = new URLSearchParams(location.hash.slice(1));
+    const token = params.get('access_token') ?? params.get('id_token');
     // Берем только сам номер долга: при пересылке к ссылке может приклеиться текст
     const invite = location.hash.match(/invite=([\w-]{36})/)?.[1];
 
@@ -550,10 +558,18 @@ document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = S[e.datase
 document.querySelectorAll('[data-i18n-placeholder]').forEach(e => e.placeholder = S[e.dataset.i18nPlaceholder]);
 document.querySelectorAll('[data-i18n-aria-label]').forEach(e => e.ariaLabel = S[e.dataset.i18nAriaLabel]);
 
-$('logout').onclick = logout;
-$('login').href = `https://oauth.yandex.ru/authorize?${new URLSearchParams({
-    response_type: 'token', client_id: CLIENT_ID, redirect_uri: getAppUrl()
-})}`;
+$('logout').onclick = () => {
+    request('logout').catch(() => {}); // без сети выходим только на этом устройстве
+    logout();
+};
+
+const getLoginUrl = (url, params) => `${url}?${new URLSearchParams({redirect_uri: getAppUrl(), ...params})}`;
+
+$('yandex').href = getLoginUrl('https://oauth.yandex.ru/authorize', {client_id: YANDEX_ID, response_type: 'token'});
+$('google').href = getLoginUrl('https://accounts.google.com/o/oauth2/v2/auth', {
+    client_id: GOOGLE_ID, response_type: 'id_token', scope: 'openid profile', prompt: 'select_account',
+    nonce: Date.now() // без него Google не отвечает
+});
 
 openHash();
 sync();

@@ -1,8 +1,10 @@
 const translations = {
     ru: {
         title: 'Ты Банк',
-        login: 'Войти с Яндекс ID',
+        google: 'Войти через Google',
+        yandex: 'Войти с Яндекс ID',
         logout: 'Выйти',
+        privacy: 'Политика конфиденциальности',
         about: 'Кто кому сколько должен',
         invited: 'Вам прислали долг. Войдите, чтобы его увидеть',
         invite: 'Отправить ссылку должнику',
@@ -41,8 +43,10 @@ const translations = {
     },
     en: {
         title: 'You Bank',
-        login: 'Sign in with Yandex ID',
+        google: 'Sign in with Google',
+        yandex: 'Sign in with Yandex ID',
         logout: 'Sign out',
+        privacy: 'Privacy Policy',
         about: 'Who owes whom and how much',
         invited: 'Someone shared a debt with you. Sign in to see it',
         invite: 'Send link to borrower',
