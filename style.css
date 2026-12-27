@@ -157,6 +157,8 @@ input:focus { border-color: var(--accent); }
     text-align: center;
 }
 
+#login-page h1 { font-size: 32px; }
+
 #login-page .tap {
     display: grid;
     place-items: center;
@@ -264,8 +266,13 @@ input:focus { border-color: var(--accent); }
     border: none;
     border-radius: 0;
     background: none;
+}
+
+/* Долг по ссылке без входа. Нажатия отключены, чтобы iPhone не увеличивал страницу из-за мелкого поля */
+#debt-page #debt-name.guest {
     font-size: 14px;
     color: var(--green);
+    pointer-events: none;
 }
 
 /* Поля увеличивают область нажатия, а сам значок стоит у правого края */

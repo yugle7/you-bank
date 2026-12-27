@@ -57,7 +57,7 @@
             <label><input type="radio" name="currency" value="USD"><span class="tap">$</span></label>
             <label><input type="radio" name="currency" value="EUR"><span class="tap">€</span></label>
         </div>
-        <label><span data-i18n="yearRate"></span><input name="rate" type="number" inputmode="decimal" min="0" step="any" value="0" required></label>
+        <label><span data-i18n="yearRate"></span><input name="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
         <div class="line">
             <span class="help" data-i18n="date"></span>
             <span class="date-text mono small accent"></span>
@@ -114,7 +114,7 @@
         </div>
         <input name="date" type="hidden">
         <input name="sum" type="number" inputmode="decimal" min="1" step="any" required data-i18n-placeholder="sum" data-i18n-aria-label="sum">
-        <input name="rate" type="number" inputmode="decimal" min="0" step="any" required data-i18n-placeholder="yearRate" data-i18n-aria-label="yearRate">
+        <input name="rate" type="number" inputmode="decimal" min="0" step="any" data-i18n-placeholder="yearRate" data-i18n-aria-label="yearRate">
         <button id="all" type="button" class="accent" data-i18n="all"></button>
         <div>
             <div class="months">

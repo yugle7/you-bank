@@ -241,6 +241,7 @@ const renderDebt = () => {
     sums = getHistory(debt.events);
 
     $('debt-name').value = state.token ? getName(debt) : `${getName(debt)} ${S.remembers}`;
+    $('debt-name').classList.toggle('guest', !state.token);
     $('debt-name').readOnly = !mine;
     $('debt-sum').textContent = getSumText(sums.at(-1), debt.currency);
     $('debt-info').replaceChildren(
@@ -489,7 +490,7 @@ const openDialog = (type, event) => {
     sum.disabled = type === 'rate';
     rate.disabled = isPay || type === 'increase';
     sum.value = Math.abs(event?.sum) || '';
-    rate.value = event?.rate ?? getRate(debt);
+    rate.value = (event?.rate ?? getRate(debt)) || ''; // пустое поле — 0 процентов
 
     // Выдача долга всегда раньше остальных событий
     const range = isLoan
