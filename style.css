@@ -264,8 +264,8 @@ input:focus { border-color: var(--accent); }
     border: none;
     border-radius: 0;
     background: none;
-    font-size: inherit;
-    text-overflow: ellipsis;
+    font-size: 14px;
+    color: var(--green);
 }
 
 /* Поля увеличивают область нажатия, а сам значок стоит у правого края */
