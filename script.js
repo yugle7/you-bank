@@ -240,8 +240,7 @@ const renderDebt = () => {
     const mine = isMine(debt);
     sums = getHistory(debt.events);
 
-    // По ссылке открывают без списка «Я должен», поэтому поясняем, чей это долг
-    $('debt-name').value = state.token ? getName(debt) : `${S.borrowed}: ${getName(debt)}`;
+    $('debt-name').value = state.token ? getName(debt) : `${getName(debt)} ${S.remembers}`;
     $('debt-name').readOnly = !mine;
     $('debt-sum').textContent = getSumText(sums.at(-1), debt.currency);
     $('debt-info').replaceChildren(
