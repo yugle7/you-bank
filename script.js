@@ -113,13 +113,13 @@ const getHistory = events => {
     const last = Math.max(toDay(getToday()), ...events.map(e => toDay(e.date)));
     const sums = [];
     let sum = 0;
-    let rate = 0;
+    let growth = 1; // во сколько раз сумма вырастает за день: за 365 дней выходит ровно годовая ставка
 
     for (let day = toDay(events[0].date); day <= last; day++) {
-        sum *= 1 + rate / 100 / 365;
+        sum *= growth;
         for (const event of events.filter(e => toDay(e.date) === day)) {
             sum += event.sum ?? 0;
-            rate = event.rate ?? rate;
+            if (event.rate !== undefined) growth = (1 + event.rate / 100) ** (1 / 365);
             if (Math.round(sum) <= 0) sum = 0;
         }
         sums.push(sum);
@@ -472,8 +472,13 @@ const dialog = $('dialog');
 const dialogForm = $('dialog-form');
 
 let payEvents; // остальные события, если это списание
-// Списать можно не больше, чем оставалось в любой день начиная с выбранного
-const getMaxPay = date => Math.round(Math.min(...getHistory(payEvents).slice(toDay(date) - toDay(payEvents[0].date))));
+// После списания сумма не должна уйти в минус ни в один из следующих дней. Списанный рубль уменьшает ее
+// и на проценты, которые он принес бы к этому дню, поэтому делим на то, во что он бы вырос
+const getMaxPay = date => {
+    const from = toDay(date) - toDay(payEvents[0].date);
+    const growth = getHistory([...payEvents.map(({date, rate}) => ({date, rate})), {date, sum: 1}]).slice(from);
+    return Math.round(Math.min(...getHistory(payEvents).slice(from).map((sum, i) => sum / growth[i])));
+};
 
 const showDialogDate = createCalendar(dialogForm, date => dialogForm.sum.max = payEvents ? getMaxPay(date) : '');
 
